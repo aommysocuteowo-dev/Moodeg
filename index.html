@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมเลี้ยงหมูเด้งสุดคิวท์: โต้ตอบได้!</title>
+    <style>
+        /* **************************************************** */
+        /* CSS Responsive Design & Theme */
+        /* **************************************************** */
+        :root {
+            --primary-color: #ff9800; /* สีส้ม (ความสดใส) */
+            --secondary-color: #f06292; /* สีชมพู (ความน่ารัก) */
+            --bg-color: #fffaf0; /* พื้นหลังสีขาวครีม */
+            --text-color: #4e342e; /* สีน้ำตาลเข้ม */
+            --button-bg: #81c784; /* สีเขียวอ่อน */
+            --button-hover: #4caf50; 
+            --status-good: #4caf50;
+            --status-bad: #f44336;
+        }
+
+        body {
+            font-family: 'Sukhumvit Set', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color); 
+            color: var(--text-color);
+            user-select: none;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        #game-container {
+            width: 95vw; 
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: var(--card-bg);
+            border: 5px solid var(--primary-color);
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            font-size: 7vw;
+            margin-bottom: 5px;
+        }
+
+        /* **************************************************** */
+        /* STATUS BAR */
+        /* **************************************************** */
+        #status-bar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 คอลัมน์ */
+            gap: 10px;
+            padding: 10px;
+            background-color: #ffe0b2; /* สีส้มอ่อน */
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: left;
+            font-size: 3.5vw;
+            font-weight: bold;
+        }
+
+        .bar-wrapper {
+            background-color: #fff;
+            border-radius: 5px;
+            overflow: hidden;
+            height: 15px;
+            margin-top: 2px;
+            border: 1px solid #ccc;
+        }
+
+        .stat-bar {
+            height: 100%;
+            transition: width 0.5s, background-color 0.5s;
+        }
+        
+        .good-status { background-color: var(--status-good); }
+        .bad-status { background-color: var(--status-bad); }
+
+        /* **************************************************** */
+        /* PIG DISPLAY */
+        /* **************************************************** */
+        #pig-display {
+            min-height: 150px;
+            margin-bottom: 20px;
+        }
+
+        #pig-image {
+            width: 120px;
+            height: 120px;
+            background-color: var(--secondary-color);
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 60px;
+            border: 4px solid var(--primary-color);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        
+        /* สเตตัสการนอน */
+        .sleeping {
+             background-color: #bdbdbd !important;
+             box-shadow: 0 0 20px #212121;
+        }
+        
+        /* **************************************************** */
+        /* ACTIONS BUTTONS */
+        /* **************************************************** */
+        #action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 คอลัมน์ */
+            gap: 15px;
+        }
+
+        .action-button {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--button-bg);
+            color: white;
+            font-size: 4vw;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px #388e3c;
+            font-weight: bold;
+        }
+        .action-button:active {
+            box-shadow: 0 2px #388e3c;
+            transform: translateY(2px);
+        }
+        
+        /* **************************************************** */
+        /* FEEDBACK MESSAGE */
+        /* **************************************************** */
+        #message {
+            margin-top: 15px;
+            min-height: 20px;
+            font-size: 4vw;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        
+        /* **************************************************** */
+        /* MEDIA QUERY: Desktop */
+        /* **************************************************** */
+        @media (min-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .stat-item { font-size: 1.1em; }
+            #pig-image {
+                width: 150px;
+                height: 150px;
+                font-size: 70px;
+            }
+            .action-button { font-size: 1.2em; }
+            #message { font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    
+    <h1>เกมเลี้ยงหมูเด้ง 🐽</h1>
+    
+    <div id="status-bar">
+        <div class="stat-item">
+            หิว 🍚:
+            <div class="bar-wrapper">
+                <div id="hunger-bar" class="stat-bar good-status" style="width: 100%;"></div>
+            </div>
+        </div>
+        <div class="stat-item">
+            สะอาด 🛁:
+            <div class="bar-wrapper">
+                <div id="clean-bar" class="stat-bar good-status" style="width: 100%;"></div>
+            </div>
+        </div>
+        <div class="stat-item">
+            สนุก 😄:
+            <div class="bar-wrapper">
+                <div id="fun-bar" class="stat-bar good-status" style="width: 100%;"></div>
+            </div>
+        </div>
+        <div class="stat-item">
+            ง่วง 😴:
+            <div class="bar-wrapper">
+                <div id="sleep-bar" class="stat-bar good-status" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="pig-display">
+        <div id="pig-image" onclick="pokePig()">🐷</div>
+        <div id="pig-dialogue" style="font-size: 4vw; margin-top: 10px; min-height: 20px;"></div>
+    </div>
+    
+    <div id="action-buttons">
+        <button class="action-button" onclick="feedPig()">ให้อาหาร 🍚</button>
+        <button class="action-button" onclick="bathPig()">อาบน้ำ 🚿</button>
+        <button class="action-button" onclick="playPig()">เล่นด้วย 🎾</button>
+        <button class="action-button" onclick="sleepPig()">นอนหลับ 🛌</button>
+    </div>
+    
+    <div id="message"></div>
+    
+    <div id="game-over-screen" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(244, 67, 54, 0.9); display: none; flex-direction: column; justify-content: center; align-items: center; color: white; font-size: 5vw; border-radius: 20px;">
+        <h2>💔 GAME OVER!</h2>
+        <p id="death-reason" style="font-size: 4vw;"></p>
+        <button style="margin-top: 20px; padding: 10px 20px; font-size: 4vw; background: white; color: var(--status-bad); border: none; border-radius: 5px;" onclick="window.location.reload()">เริ่มเกมใหม่</button>
+    </div>
+
+</div>
+
+<script>
+    // สถานะเริ่มต้นของหมูเด้ง (ค่า 0-100)
+    let pigStatus = {
+        hunger: 100, 
+        clean: 100, 
+        fun: 100,    
+        sleep: 0     
+    };
+
+    let isSleeping = false;
+    let gameInterval;
+    const maxStatus = 100;
+
+    // Element References
+    const pigImage = document.getElementById('pig-image');
+    const pigDialogue = document.getElementById('pig-dialogue');
+    const messageDisplay = document.getElementById('message');
+    const gameOverScreen = document.getElementById('game-over-screen');
+
+    // **********************************************
+    // CORE FUNCTIONS
+    // **********************************************
+
+    function updatePigImageAndDialogue() {
+        if (isSleeping) {
+            pigImage.textContent = 'Zzz';
+            pigImage.classList.add('sleeping');
+            pigDialogue.textContent = '... ฝันถึงอาหารอร่อย...';
+            return;
+        } else {
+            pigImage.classList.remove('sleeping');
+        }
+
+        const h = pigStatus.hunger;
+        const c = pigStatus.clean;
+        const f = pigStatus.fun;
+        const s = pigStatus.sleep;
+
+        if (h < 20) {
+            pigImage.textContent = '😩'; // หิวมาก
+            pigDialogue.textContent = 'เจ้าของครับ... ท้องกิ่วแล้ว... 🍚';
+        } else if (c < 20) {
+            pigImage.textContent = '🤢'; // สกปรกมาก
+            pigDialogue.textContent = 'ตัวเหนียวไปหมดแล้ววว ขออาบน้ำหน่อย 🚿';
+        } else if (f < 20) {
+            pigImage.textContent = '😥'; // เบื่อมาก
+            pigDialogue.textContent = 'เบื่อจัง ไม่มีอะไรให้เด้งเลย 🎾';
+        } else if (s > 80) {
+            pigImage.textContent = '🥱'; // ง่วงมาก
+            pigDialogue.textContent = 'ตาจะปิดแล้วววว... ขอพลังงานหน่อย 🛌';
+        } else if (h > 80 && c > 80 && f > 80) {
+            pigImage.textContent = '😍'; // Happy สุดๆ
+            pigDialogue.textContent = 'ชีวิตดี๊ดี! ขอบคุณนะครับ/คะ! 💕';
+        } else {
+            pigImage.textContent = '🐷'; // ปกติ
+            pigDialogue.textContent = 'หมูเด้งสบายดี พร้อมเด้งเสมอ!';
+        }
+    }
+
+    function updateBars() {
+        for (const stat in pigStatus) {
+            const bar = document.getElementById(`${stat}-bar`);
+            const value = pigStatus[stat];
+            
+            bar.style.width = `${value}%`;
+            
+            // ตั้งค่าสีตามสถานะ
+            const statusThreshold = 30; 
+            if ((stat !== 'sleep' && value < statusThreshold) || (stat === 'sleep' && value > 70)) {
+                bar.className = 'stat-bar bad-status';
+            } else {
+                 bar.className = 'stat-bar good-status'; 
+            }
+        }
+        updatePigImageAndDialogue();
+        checkStatus();
+    }
+    
+    function changeStatus(stat, amount) {
+        if (isSleeping && stat !== 'sleep') {
+            return;
+        }
+        
+        let newValue = pigStatus[stat] + amount;
+        
+        // จำกัดค่า
+        pigStatus[stat] = Math.max(0, Math.min(maxStatus, newValue));
+        updateBars();
+    }
+    
+    function checkStatus() {
+        let reason = '';
+        if (pigStatus.hunger <= 0) reason = 'หมูเด้งหิวโซและหมดแรงแล้ว';
+        else if (pigStatus.clean <= 0) reason = 'หมูเด้งติดเชื้อเพราะสกปรกเกินไป';
+        else if (pigStatus.fun <= 0) reason = 'หมูเด้งซึมเศร้าเพราะความเบื่อ';
+        else if (pigStatus.sleep >= 100) reason = 'หมูเด้งเหนื่อยสะสมจนล้มป่วย';
+
+        if (reason) {
+            document.getElementById('death-reason').textContent = reason;
+            gameOverScreen.style.display = 'flex';
+            clearInterval(gameInterval); 
+        }
+    }
+
+    // **********************************************
+    // ACTION HANDLERS (ปุ่มกด)
+    // **********************************************
+
+    function feedPig() {
+        if (isSleeping) { messageDisplay.textContent = '💤 หมูเด้งกำลังหลับอยู่ ปล่อยให้เขาพักผ่อนก่อน!'; return; }
+        if (pigStatus.hunger === 100) {
+             messageDisplay.textContent = '🐷 หมูเด้งบอกว่า: "อิ่มจนพุงจะแตกแล้วครับ/ค่ะ! ไว้คราวหน้าเนอะ"';
+             return;
+        }
+        changeStatus('hunger', 35);
+        changeStatus('clean', -5); 
+        messageDisplay.textContent = '🍚 หมูเด้งบอกว่า: "โอ้โห! อร่อยที่สุดในโลกเลย! ขอบคุณนะครับ/คะ!"';
+        pigImage.style.transform = 'scale(1.1) rotate(5deg)';
+        setTimeout(() => pigImage.style.transform = 'scale(1) rotate(0deg)', 200);
+    }
+    
+    function bathPig() {
+        if (isSleeping) { messageDisplay.textContent = '💤 หมูเด้งกำลังหลับอยู่ ปล่อยให้เขาพักผ่อนก่อน!'; return; }
+        if (pigStatus.clean === 100) {
+             messageDisplay.textContent = '🐷 หมูเด้งบอกว่า: "หอมฟุ้งอยู่เลยครับ/ค่ะ! ยังไม่สกปรกน้าา"';
+             return;
+        }
+        changeStatus('clean', 35);
+        changeStatus('fun', -10); 
+        messageDisplay.textContent = '🚿 หมูเด้งบอกว่า: "ว้าว! สบายตัวจังเลย! เย็นชื่นใจ!"';
+    }
+    
+    function playPig() {
+        if (isSleeping) { messageDisplay.textContent = '💤 หมูเด้งกำลังหลับอยู่ ปล่อยให้เขาพักผ่อนก่อน!'; return; }
+        if (pigStatus.fun === 100) {
+             messageDisplay.textContent = '🐷 หมูเด้งบอกว่า: "สนุกมากพอแล้ว! ขอพักหายใจก่อนนะ!"';
+             return;
+        }
+        changeStatus('fun', 40);
+        changeStatus('hunger', -15); 
+        changeStatus('sleep', 15); 
+        messageDisplay.textContent = '🎾 หมูเด้งบอกว่า: "โฮ่งๆๆ! (ส่งเสียงเหมือนหมา) เอ๊ย! ไม่ใช่! สนุกสุดๆ!"';
+        pigImage.style.transform = 'scale(1.2) translateY(-10px)';
+        setTimeout(() => pigImage.style.transform = 'scale(1) translateY(0px)', 300);
+    }
+    
+    function sleepPig() {
+        if (isSleeping) { messageDisplay.textContent = '💤 หมูเด้งกำลังหลับอยู่แล้ว ไม่ต้องปลุกเขา!'; return; }
+        if (pigStatus.sleep < 20) {
+            messageDisplay.textContent = '🐷 หมูเด้งบอกว่า: "ยังไม่เหนื่อยเลยครับ/ค่ะ! ขอเล่นอีกหน่อยน้าา"';
+            return;
+        }
+        isSleeping = true;
+        messageDisplay.textContent = '🛌 หมูเด้งหลับปุ๋ย... สถานะจะฟื้นตัว';
+        
+        // ให้ผู้เล่นรอ 8 วินาที (สามารถปรับได้)
+        const sleepDuration = 8000; 
+        setTimeout(() => wakeUpPig(), sleepDuration);
+    }
+
+    function wakeUpPig() {
+        isSleeping = false;
+        
+        // ฟื้นฟูสถานะ
+        pigStatus.sleep = 0; 
+        changeStatus('hunger', 10);
+        changeStatus('clean', 5);
+        changeStatus('fun', 5);
+        messageDisplay.textContent = '🌞 หมูเด้งตื่นแล้ว! สดชื่นพร้อมเล่น! (และหิวแล้ว)';
+        updatePigImageAndDialogue();
+    }
+    
+    function pokePig() {
+        if (isSleeping) {
+             messageDisplay.textContent = '🤫 Shhh! ปล่อยให้หมูเด้งนอนเถอะ!';
+             return;
+        }
+        
+        // การกระทำสุ่มเมื่อผู้เล่นจิ้มหมูเด้ง
+        const responses = [
+            '🐷 หมูเด้งยิ้มหวาน: "จิ้มเค้าทำไมอ่ะ? คริคริ"',
+            '🐷 หมูเด้งสะดุ้ง: "โอ๊ย! ตกใจหมดเลย! อยากให้เล่นด้วยเหรอ?"',
+            '🐷 หมูเด้งกอดคุณ: "อ๊ะ! ชอบจังเลยยย!"',
+            '🐷 หมูเด้งเมิน: "ฮึ! ไม่สนใจหรอก!"',
+        ];
+        messageDisplay.textContent = responses[Math.floor(Math.random() * responses.length)];
+        // เอฟเฟกต์การเด้ง
+        pigImage.style.transform = 'scale(1.05)';
+        setTimeout(() => pigImage.style.transform = 'scale(1)', 100);
+    }
+
+
+    // **********************************************
+    // GAME LOOP (ทุกๆ 1 วินาที)
+    // **********************************************
+
+    function gameLoop() {
+        
+        if (isSleeping) {
+            // ตอนหลับ สถานะลดลงน้อยและง่วงลดลงเร็ว
+            changeStatus('hunger', -2);
+            changeStatus('clean', -1);
+            changeStatus('fun', -1);
+            changeStatus('sleep', -10); 
+        } else {
+            // ตอนตื่น สถานะลดลงปกติและง่วงเพิ่มขึ้น
+            changeStatus('hunger', -5);
+            changeStatus('clean', -3);
+            changeStatus('fun', -4);
+            changeStatus('sleep', 12); 
+        }
+        
+        // สุ่มให้หมูเด้งบ่นเมื่อสถานะแย่
+        if (!isSleeping && Math.random() < 0.1) { // โอกาส 10% ที่จะบ่น
+             if (pigStatus.hunger < 40) {
+                 pigDialogue.textContent = 'ฮือๆ หิวข้าววว จะขาดใจแล้วว 😭';
+             } else if (pigStatus.fun < 40) {
+                 pigDialogue.textContent = 'เหงาจัง... ไม่มีใครเล่นด้วยเลย 🥺';
+             }
+        }
+    }
+
+    // เริ่มเกม
+    function startGame() {
+        updateBars();
+        // เรียกใช้ gameLoop ทุก 1000 มิลลิวินาที (1 วินาที)
+        gameInterval = setInterval(gameLoop, 1000); 
+        messageDisplay.textContent = '💖 ยินดีต้อนรับ! แตะที่หมูเด้งเพื่อพูดคุยกับเขาได้เลย!';
+    }
+    
+    // ตั้งค่าเริ่มต้นเมื่อหน้าโหลดเสร็จ
+    window.onload = startGame;
+</script>
+
+</body>
+</html>
